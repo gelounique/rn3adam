@@ -1,11 +1,11 @@
 /* rn3adam · Hero: Logo aus 3D-Partikeln vor dem Studiofoto (Look wie die Logos auf setup.uniquebaby.de).
-   Jeder Buchstabe hängt an einer Spur und bewegt sich zum Song. Stumm = die Partikel fallen zur Flatline. */
+   Jeder Buchstabe hängt an einem Frequenzband und bewegt sich zum Song. Gekillt = die Partikel fallen zur Flatline. */
 import * as THREE from 'three';
 import { LETTERS, BARS } from './logo-data.js';
 import { player } from './engine.js';
 
 const U = 1 / 100, CX = 1919, CY = 1080;
-const STEM = ['drums', 'bass', 'vox', 'keys', 'hats', 'pad', 'm'];
+const STEM = ['sub', 'bass', 'lowmid', 'mid', 'pres', 'air', 'm'];
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 
 /* Punkte aus den Logo-Flächen ziehen: ein Teil sitzt auf der Kante, damit die Form scharf bleibt */
@@ -44,7 +44,7 @@ void main(){
     p+=.035*uMo*vec3(sin(uT*1.3+aR.x*40.),cos(uT*1.1+aR.y*30.),sin(uT*.9+aR.z*20.));
     p.z+=uMo*(sin(p.x*.5-uT*.9)*.28);
     vec2 r=p.xy-c;
-    /* jede Spur hat ihre eigene Bewegung */
+    /* jedes Band hat seine eigene Bewegung */
     if(li==0){ p.xy+=r*l*l*.34*aR.x; p.z+=l*l*(aR.z-.2)*4.6; }
     else if(li==1){ p.y+=sin(p.x*1.5+uT*6.)*l*.42; p.z+=cos(p.x*1.2+uT*6.)*l*1.5; }
     else if(li==2){ p.x+=sin(p.y*2.3+uT*7.)*l*.3; p.z+=sin(p.y*1.7-uT*5.)*l*1.5; p.xy+=(aR.xy-.5)*l*.35; }
@@ -111,11 +111,11 @@ export function initHero({ canvas, slot, hero, onLetter, onPluck, reduce }) {
   function boom(o, k = 6.5) { o.vx += k; onPluck && onPluck((o.x + 14.55) / 29.1, .7); }
 
   /* ---------- Bild ---------- */
-  let tt = 0, last = 0, raf = 0, vis = true, intro = reduce ? 9 : -99, started = false, slow = 0, kick = 0, pk = 0, wave = 1;
+  let tt = 0, last = 0, raf = 0, vis = true, intro = reduce ? 9 : -99, started = false, slow = 0, kick = 0, wave = 1;
   function frame(now) { raf = requestAnimationFrame(frame); const ms = now - last; last = now; step(Math.min(.05, ms / 1000 || .016)); if (tt > 3 && ms < 200) { slow = ms > 30 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && q > .55) { q = Math.max(.55, q * .82); slow = 0; layout(); } } }
   function step(dt, dry) {
-    tt += dt; intro += dt; const L = player.read(), on = player.on, dr = L.drums || 0;
-    kick *= Math.exp(-dt * 5.5); wave += dt; if (on && !player.muted.drums && dr > pk + .07 && dr > .2) { if (kick < .5) wave = 0; kick = Math.min(1, dr * 1.7); } pk = dr; api.kick = kick;
+    tt += dt; intro += dt; const L = player.read(), on = player.on;
+    kick *= Math.exp(-dt * 5.5); wave += dt; if (player.hit) { if (kick < .45) wave = 0; kick = Math.max(kick, player.hit); } api.kick = kick;
     if (!drag || !drag.rot) { ry += wy; rx += wx; wy *= Math.exp(-dt * 3.4); wx *= Math.exp(-dt * 6); ry += (Math.round(ry / (Math.PI * 2)) * Math.PI * 2 - ry) * Math.min(1, dt * 1.7); rx *= Math.exp(-dt * 2.4); } else { wy *= .8; wx *= .8; }
     const mv = reduce ? 0 : 1; spin.rotation.y = damp(spin.rotation.y, ry - .1 + Math.sin(tt * .34) * .2 * mv + (inside ? clamp(cx / 15, -1, 1) * .12 : 0), drag ? 26 : 4, dt); spin.rotation.x = damp(spin.rotation.x, rx + .06 + Math.sin(tt * .27 + 1) * .06 * mv - (inside ? clamp(cy / 8, -1, 1) * .06 : 0), drag ? 26 : 4, dt); root.position.y = oy;
     push *= Math.exp(-dt * 1.9); u.uP.value.x = damp(u.uP.value.x, cx, 18, dt); u.uP.value.y = damp(u.uP.value.y, cy, 18, dt); u.uP.value.z = damp(u.uP.value.z, inside || push > .02 ? .22 * (inside ? 1 : 0) + push * .95 : 0, 9, dt);

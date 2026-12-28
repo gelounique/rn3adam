@@ -1,8 +1,9 @@
-import { player, onPlayer, STEMS, BPM } from './engine.js';
+import { player, onPlayer, BANDS } from './engine.js';
 import { initHero } from './hero.js';
 import { BARS } from './logo-data.js';
 import PEAKS from '../audio/peaks.json';
 
+window.__player = player;
 const $ = i => document.getElementById(i), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TO = 'rn3adam@gmail.com', API = 'https://uniquebaby.de/api/rn3adam.php';
@@ -19,8 +20,8 @@ let opened = false, H = null; function open() { if (opened) return; opened = tru
 
 /* ---------- Hero ---------- */
 const hero = $('hero'), lab = $('lab');
-const NM = { drums: 'Drums', bass: 'Bass', vox: 'Vocals', keys: 'Keys', hats: 'Hats', pad: 'Pad' }, ORDER = ['drums', 'bass', 'vox', 'keys', 'hats', 'pad'];
-const lbs = {}; ORDER.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lb-b'; b.style.setProperty('--i', i); b.setAttribute('aria-pressed', 'false'); b.innerHTML = '<i aria-hidden="true"></i><span>' + NM[s] + '</span>'; b.setAttribute('aria-label', NM[s] + ' stumm'); b.onclick = () => { toggleStem(s); H && H.pop(s); }; lab.appendChild(b); lbs[s] = b; });
+const NM = { sub: 'Sub', bass: 'Bass', lowmid: 'Low Mids', mid: 'Mids', pres: 'Highs', air: 'Air' }, ORDER = BANDS;
+const lbs = {}; ORDER.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lb-b'; b.style.setProperty('--i', i); b.setAttribute('aria-pressed', 'false'); b.innerHTML = '<i aria-hidden="true"></i><span>' + NM[s] + '</span>'; b.setAttribute('aria-label', NM[s] + ' killen'); b.onclick = () => { toggleStem(s); H && H.pop(s); }; lab.appendChild(b); lbs[s] = b; });
 function toggleStem(s) { if (player.on) player.setMute(s, !player.muted[s]); }
 function boot() {
   try { H = initHero({ canvas: $('gl'), slot: $('slot'), hero, reduce, onLetter: toggleStem, onPluck: (x, v) => player.pluck(clamp(x, 0, 1), v) }); } catch (e) { console.warn('3D aus:', e); H = null; }
@@ -48,28 +49,30 @@ function tvDraw() {
 
 /* ---------- Player-Oberfläche ---------- */
 const TXT = {
-  raw: ['Alle Spuren einfach übereinander. Vocals lost, Hats zu laut, und alle stehen in der Mitte wie bei der Hausparty in der Küche.', 'Every track just stacked up. Vocals lost, hats too loud, everyone crammed in the middle like the kitchen at a house party.'],
-  mix: ['Jede Spur kriegt ihren Platz: EQ, Kompression, Panorama, Raum. Die Vocals haben jetzt Main-Character-Energy.', 'Every track gets its own spot: EQ, compression, panning, space. The vocals now have main character energy.'],
-  master: ['Der ganze Song auf einmal: dichter, heller, deutlich lauter. Bereit für den Autotest.', 'The whole song at once: denser, brighter, a lot louder. Ready for the car test.']
+  old: ['Alles da, aber plattgedrückt. Kick, Vocals und Melodie streiten sich um denselben Sitzplatz.', 'Everything’s there, just squashed flat. Kick, vocals and melody are fighting over the same seat.'],
+  new: ['Die Kick atmet, die Vocals sitzen vorne, und das Ganze klingt breiter. Autotest kann kommen.', 'The kick breathes, the vocals sit up front and the whole thing sounds wider. Bring on the car test.']
 };
-let lufs = PEAKS.master.l; const fmt = v => v.toFixed(1).replace('-', '−').replace('.', en() ? '.' : ',');
+const PK = { old: PEAKS.vorher, new: PEAKS.master }; let dyn = PK.new.d; const fmt = v => v.toFixed(1).replace('.', en() ? '.' : ',');
 onPlayer(p => {
-  root.classList.toggle('playing', p.on); const T = p.loading ? t('Lädt …', 'Loading …') : p.on ? t('Loop aus', 'Loop off') : t('Loop an', 'Loop on');
+  root.classList.toggle('playing', p.on); const T = p.loading ? t('Lädt …', 'Loading …') : p.on ? t('Sound aus', 'Sound off') : t('Sound an', 'Sound on');
   $('play').setAttribute('aria-pressed', p.on); const pt = $('play').querySelector('.pl-t'); pt.dataset.noI18n = ''; if (pt.textContent !== T) pt.textContent = T;
   $('play2').classList.toggle('wait', p.loading); $('play2').setAttribute('aria-label', T);
   $$('.dk-seg button').forEach((b, i) => { const on = b.dataset.m === p.mode; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on) b.parentNode.style.setProperty('--s', i); });
   ORDER.forEach(s => lbs[s].setAttribute('aria-pressed', !!p.muted[s])); modeText();
 });
 function modeText() { const e = $('mtxt'); e.dataset.noI18n = ''; const x = TXT[player.mode][en() ? 1 : 0]; if (e.textContent !== x) e.textContent = x; }
-const tryPlay = () => { const r = player.toggle(); if (r && r.catch) r.catch(e => { console.warn(e); $('hint').textContent = t('Der Loop lädt gerade nicht. Buchen geht trotzdem.', 'The loop won’t load right now. Booking still works.'); }); };
+const tryPlay = () => { const r = player.toggle(); if (r && r.catch) r.catch(e => { console.warn(e); $('hint').textContent = t('Der Song lädt gerade nicht. Buchen geht trotzdem.', 'The song won’t load right now. Booking still works.'); }); };
 $('play').onclick = $('play2').onclick = tryPlay;
-$$('.dk-seg button').forEach((b, i, a) => { b.onclick = () => player.setMode(b.dataset.m); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = a[(i + d + 3) % 3]; n.focus(); n.click(); } }; });
+$$('.dk-seg button').forEach((b, i, a) => { b.onclick = () => player.setMode(b.dataset.m); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = a[(i + d + a.length) % a.length]; n.focus(); n.click(); } }; });
 
-/* Wellenform: echte Messwerte der drei Fassungen */
+/* Release: 1.1.2027, 0 Uhr (Berlin). Danach steht hier ein Streaming-Hinweis. */
+function rel() { const out = Date.now() >= Date.parse('2027-01-01T00:00:00+01:00'), e = $('kicl'); e.dataset.noI18n = ''; e.textContent = out ? t('Jetzt streamen', 'Stream it now') : t('Kommt am 1.1.2027', 'Out on 1 Jan 2027'); }
+
+/* Wellenform: Spitzen und Lautheit beider Fassungen, gleich laut gemacht */
 const wc = $('wave'), wx = wc.getContext('2d'), NB = 240, cur = PEAKS.master.p.map(v => v), curR = PEAKS.master.r.map(v => v);
 function fitC(c) { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); const w = Math.round(r.width * d), h = Math.round(r.height * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return [w, h, d]; }
 function waveDraw() {
-  const [w, h, d] = fitC(wc), P = PEAKS[player.mode], ps = player.pos(); wx.clearRect(0, 0, w, h);
+  const [w, h, d] = fitC(wc), P = PK[player.mode], ps = player.pos(); wx.clearRect(0, 0, w, h);
   const n = w / d < 520 ? 80 : 160, st = w / n, bw = Math.max(1.5 * d, st * .56), gr = wx.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#ffb347'); gr.addColorStop(.35, '#ff6a2b'); gr.addColorStop(.68, '#d92f74'); gr.addColorStop(1, '#7a35d9');
   let mv = false; for (let i = 0; i < NB; i++) { const a = P.p[i] - cur[i], b = P.r[i] - curR[i]; if (Math.abs(a) > .002) mv = true; cur[i] += a * .14; curR[i] += b * .14; }
   for (let i = 0; i < n; i++) {
@@ -77,16 +80,16 @@ function waveDraw() {
     wx.fillStyle = on ? gr : 'rgba(244,244,246,.26)'; wx.globalAlpha = on ? .5 : 1; rr(x, (h - hp) / 2, bw, hp); wx.fillStyle = on ? gr : 'rgba(244,244,246,.5)'; wx.globalAlpha = 1; rr(x, (h - hr) / 2, bw, hr);
   }
   if (player.on) { wx.fillStyle = '#fff'; wx.fillRect(ps * w - d, 0, 2 * d, h); }
-  const g = PEAKS[player.mode].l; if (Math.abs(g - lufs) > .04) { lufs += (g - lufs) * .16; mv = true; } else lufs = g; const s = fmt(lufs); if ($('lufs').textContent !== s) $('lufs').textContent = s; return mv;
+  const g = PK[player.mode].d; if (Math.abs(g - dyn) > .04) { dyn += (g - dyn) * .16; mv = true; } else dyn = g; const s = fmt(dyn); if ($('dyn').textContent !== s) $('dyn').textContent = s; return mv;
 }
 function rr(x, y, w, h) { wx.beginPath(); if (wx.roundRect) wx.roundRect(x, y, w, h, Math.min(w, h) / 2); else wx.rect(x, y, w, h); wx.fill(); }
 
 /* ---------- Mischpult ---------- */
 const CH = [
-  { id: 'vocal', n: 'Vocal-Mix', d: ['Beat steht, Vocals stehen daneben. Adam bringt die zwei zusammen.', 'Beat’s done, vocals are just standing next to it. Adam gets them together.'], src: ['vox'] },
-  { id: 'mix', n: 'Song-Mix', d: ['47 Spuren rein, ein Song raus.', '47 tracks in, one song out.'], src: ['drums', 'keys', 'vox', 'hats'] },
-  { id: 'stem', n: 'Stem-Mastering', d: ['Master aus Gruppen. Falls du beim Bass noch unsicher bist.', 'A master from groups. In case you’re still unsure about the bass.'], src: ['bass', 'pad'] },
-  { id: 'master', n: 'Mastering', d: ['Mix ist fertig? Wirklich? Dann hier.', 'Mix is done? Really? Then this one.'], src: ['drums', 'bass'] }
+  { id: 'vocal', n: 'Vocal-Mix', d: ['Beat steht, Vocals stehen daneben. Adam bringt die zwei zusammen.', 'Beat’s done, vocals are just standing next to it. Adam gets them together.'], src: ['mid'] },
+  { id: 'mix', n: 'Song-Mix', d: ['47 Spuren rein, ein Song raus.', '47 tracks in, one song out.'], src: ['bass', 'mid', 'pres'] },
+  { id: 'stem', n: 'Stem-Mastering', d: ['Master aus Gruppen. Falls du beim Bass noch unsicher bist.', 'A master from groups. In case you’re still unsure about the bass.'], src: ['bass', 'lowmid'] },
+  { id: 'master', n: 'Mastering', d: ['Mix ist fertig? Wirklich? Dann hier.', 'Mix is done? Really? Then this one.'], src: ['sub', 'air'] }
 ];
 const val = { vocal: 0, mix: 0, stem: 0, master: 0 }, MAX = 10, el = {};
 const songs = v => v === 0 ? t('aus', 'off') : v >= MAX ? '10+ Songs' : v + (v === 1 ? ' Song' : ' Songs');
@@ -192,7 +195,7 @@ function loop(tt) {
   requestAnimationFrame(loop); if (document.hidden) return; const sy = scrollY;
   if (!H || !see.hero) player.read();
   if (see.hero) { bxp += (-tmx * 22 - bxp) * .06; byp += (-tmy * 14 + sy * .22 - byp) * .12; if (!reduce) { hb.style.setProperty('--bx', bxp.toFixed(1) + 'px'); hb.style.setProperty('--by', byp.toFixed(1) + 'px'); } if (H) H.scroll(clamp(sy / hero.offsetHeight, 0, 1.1)); if (player.on) tvDraw(); }
-  const k = H && see.hero ? H.kick : Math.min(1, (player.lv.drums || 0) * 1.7); root.style.setProperty('--kick', player.on ? k.toFixed(2) : 0);
+  const k = H && see.hero ? H.kick : Math.min(1, (player.lv.sub || 0)); root.style.setProperty('--kick', player.on ? k.toFixed(2) : 0);
   if (player.on && see.hero) ORDER.forEach(s => lbs[s].style.setProperty('--v', (player.lv[s] || 0).toFixed(2)));
   if (see.wave && (player.on || wake > 0)) { const m = waveDraw(); wake = m ? 20 : wake - 1; }
   if (see.pad) padDraw(tt);
@@ -201,7 +204,7 @@ function loop(tt) {
 }
 onPlayer(() => { wake = 40; });
 addEventListener('resize', () => { wake = 10; });
-function lang() { chText(); modeText(); $('vbw').textContent = vibeWord(); sheet(); wake = 10; const p = $('play').querySelector('.pl-t'); p.textContent = player.on ? t('Loop aus', 'Loop off') : t('Loop an', 'Loop on'); }
+function lang() { rel(); chText(); modeText(); $('vbw').textContent = vibeWord(); sheet(); wake = 10; const p = $('play').querySelector('.pl-t'); p.textContent = player.on ? t('Sound aus', 'Sound off') : t('Sound an', 'Sound on'); }
 addEventListener('ub-lang', lang);
 CH.forEach(c => set(c.id, 0)); vibe(0, 0, false); lang(); tvFit(); requestAnimationFrame(loop);
 addEventListener('load', tvFit); setTimeout(ready, 6500);
