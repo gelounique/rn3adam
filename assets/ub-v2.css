@@ -1,0 +1,86 @@
+/* UNIQUEBABY Redesign 11/2026 – Look von gelo.uniquebaby.de:
+   Schwarz/Weiß-UI, Instrument Sans überall, Blackletter nur als Initialen in Statement-Headlines,
+   kein Pink, kein Glitch auf UI (nur 3D-Animation Home/Studios), Difference-Hover. */
+:root{
+  --baby:#f4f4f6;--baby-ink:#050506;
+  --f-mono:"Instrument Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --soft:rgba(244,244,246,.62);
+  --out:cubic-bezier(.2,.7,.1,1);
+}
+html{font-stretch:100%}
+body{font-weight:400}
+h1,h2,h3{font-weight:700;letter-spacing:-.045em;font-stretch:100%}
+h1{letter-spacing:-.055em}
+b,strong{font-weight:600}
+:focus-visible{outline-color:#f4f4f6}
+::selection{background:#f4f4f6;color:#050506}
+
+/* Labels wie im Portfolio: ruhig, Grotesk, keine Versal-Tech-Optik */
+.eyebrow{font:500 14px/1.2 var(--f-display);letter-spacing:-.005em;text-transform:none;color:var(--soft)}
+
+/* Blackletter nur als Initiale in großen Headlines */
+.bl{font-family:"UnifrakturMaguntia","Old English Text MT",serif}
+
+/* ---------- Glitch auf UI komplett aus ---------- */
+.gx .gt{text-shadow:none!important;animation:none!important}
+.gx .gt::before,.gx .gt::after{display:none!important}
+.gx::after{display:none!important}
+.gx-title{text-shadow:none}
+
+/* ---------- Buttons: Difference-Hover, folgt der Maus ---------- */
+.btn,.dl,.lx-try,.soc a,.snd,.gh-menu,.hero-down{position:relative;isolation:isolate;overflow:hidden}
+.btn:hover,.btn-pri:hover,.soc a:hover,.dl:hover,.lx-try:hover{transform:none}
+.btn-pri:hover{background:var(--fg);color:var(--ink)}
+.soc a:hover{background:rgba(255,255,255,.06);color:var(--fg);border-color:rgba(255,255,255,.1)}
+.hx{position:absolute;left:var(--x,50%);top:var(--y,50%);width:var(--d,0px);height:var(--d,0px);border-radius:50%;background:#fff;mix-blend-mode:difference;transform:translate(-50%,-50%) scale(0);transition:transform .55s var(--out);pointer-events:none;z-index:3}
+.hx-on>.hx{transform:translate(-50%,-50%) scale(1)}
+.mag{transition:transform .5s var(--out)}
+
+/* Textlinks: Unterstrich-Wipe */
+.tl{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1.5px no-repeat;padding-bottom:2px;transition:background-size .35s var(--out),color .2s}
+.tl:hover{background-size:0 1.5px;background-position:100% 100%}
+
+/* Navigation */
+.gh-nav a[aria-current="page"]::after{background:#f4f4f6;height:1.5px}
+
+/* Überleitungen: keine Condensed-Optik, Ziffer als Outline (Portfolio-Ghost) */
+.chap h2,.page-title,.akt-title,.sec-h h2{font-stretch:100%;letter-spacing:-.05em}
+.chap h2{font-size:clamp(40px,6vw,92px);line-height:.95}
+.chap-num,.pf-gl{color:transparent!important;-webkit-text-stroke:1px rgba(255,255,255,.16);font-family:var(--f-display)!important}
+.chap-k,.pf-k{color:var(--fg)}
+.chap-card:hover,.pf-card:hover{border-color:rgba(255,255,255,.28)}
+
+/* KEEPITCOMIN': Farbe nur aus dem Content (Titel/Fotos), UI weiß, kein Zucken */
+.kic-dot{background:#f4f4f6!important;box-shadow:none!important}
+.kic-d{animation:none!important;text-shadow:none!important;font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:-.02em!important}
+.kic-by span{color:var(--fg)!important}
+
+/* Grain + Cursor wie im Portfolio */
+.ub-grain{position:fixed;inset:-50%;z-index:2147482000;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");animation:ubg 1s steps(4) infinite}
+@keyframes ubg{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.ubc{position:fixed;left:0;top:0;z-index:2147483100;pointer-events:none;mix-blend-mode:difference;display:none}
+.has-ubc .ubc{display:block}
+.ubc i{position:absolute;border-radius:50%}
+.ubc .d{width:6px;height:6px;margin:-3px;background:#fff;transition:opacity .2s}
+.ubc .r{width:34px;height:34px;margin:-17px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8);transition:width .35s var(--out),height .35s var(--out),margin .35s var(--out),background .35s,opacity .25s}
+.ubc.link .r{width:64px;height:64px;margin:-32px;background:#fff}
+.ubc.link .d{opacity:0}
+.ubc.btn-h .r{opacity:0}
+@media (prefers-reduced-motion:reduce){.ub-grain{animation:none}.hx{transition:none}}
+
+/* Feinschliff */
+.kic-eb{color:var(--fg)!important}
+.ava.pink{background:conic-gradient(from 120deg,#fdfdfd,#8d8d96,#f2f2f5,#5c5c66,#fdfdfd)!important}
+.pf-gl{display:none}
+.pv h2 em{color:var(--fg)!important;font-style:normal}
+
+/* ---------- Links: nie unterstrichen – Hover/Fokus/aktuell nur ganz leichter Glow (UNIQUEBABY-Regel 30.11.2026) ---------- */
+a,a:hover,a:focus,a:active,a:visited{text-decoration:none!important}
+.tl,.tl:hover,.tl:focus-visible{background:none!important;background-image:none!important;text-decoration:none!important;padding-bottom:0!important}
+.gh-nav a[aria-current="page"]::after,.gh--compact .gh-nav a[aria-current="page"]::after,.gh-nav a:hover::after{display:none!important;content:none!important}
+.gh-nav a,.ft a,.tl,p a:not(.btn),li a:not(.btn):not(.prog):not(.dl),dd a,td a{transition:color .25s,text-shadow .25s}
+.gh-nav a:hover,.gh-nav a:focus-visible,.gh-nav a[aria-current="page"],.ft a:hover,.ft a:focus-visible,.tl:hover,.tl:focus-visible,p a:not(.btn):hover,p a:not(.btn):focus-visible,li a:not(.btn):not(.prog):not(.dl):hover,dd a:hover,td a:hover{color:#f4f4f6;text-shadow:0 0 14px rgba(244,244,246,.42),0 0 3px rgba(244,244,246,.18)}
+/* ---------- Vereinheitlichung 10.12.2026: weiches Scrollen überall, größere Tap-Flächen (Optik unverändert) ---------- */
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.gh-logo,.ft a,a.tl{position:relative}
+.gh-logo::after,.ft a::after,a.tl::after{content:"";position:absolute;left:-6px;right:-6px;top:-11px;bottom:-11px}
