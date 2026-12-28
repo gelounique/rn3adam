@@ -85,7 +85,7 @@ export async function load(ctx, base = 'assets/') {
   const o = {};
   await Promise.all(STEMS.map(async s => {
     const r = await fetch(base + 'stem-' + s + '.mp3?v=' + V); if (!r.ok) throw new Error('stem ' + s);
-    const ab = await r.arrayBuffer(); o[s] = await new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });
+    const ab = await r.arrayBuffer(); o[s] = await new Promise((ok, no) => { setTimeout(() => no(new Error('Decodieren hängt: ' + s)), 9000); const p = ctx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });
   }));
   return o;
 }
@@ -98,8 +98,8 @@ export const player = {
     if (this.on || this.loading) return; this.loading = true; emit();
     try {
       if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
-      await this.ctx.resume();
-      if (!this.bufs) this.bufs = await load(this.ctx);
+      const run = this.ctx.resume(); if (!this.bufs) this.bufs = await load(this.ctx);
+      await Promise.race([run, new Promise((_, no) => setTimeout(() => this.ctx.state === 'running' ? 0 : no(new Error('Audio blockiert')), 2500))]);
       const g = this.g = graph(this.ctx, this.bufs, this.ctx.destination);
       g.init(this.mode); g.vibe(this.vx, this.vy); for (const s of STEMS) g.mute[s].gain.value = this.muted[s] ? 0 : 1;
       g.vol.gain.value = 0; g.vol.gain.setTargetAtTime(.85, this.ctx.currentTime, .08);
