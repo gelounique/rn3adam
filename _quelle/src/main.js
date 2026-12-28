@@ -191,7 +191,7 @@ const hb = $('hbg').firstElementChild; let bxp = 0, byp = 0, tmx = 0, tmy = 0, w
 function loop(tt) {
   requestAnimationFrame(loop); if (document.hidden) return; const sy = scrollY;
   if (!H || !see.hero) player.read();
-  if (see.hero) { bxp += (-tmx * 22 - bxp) * .06; byp += (-tmy * 14 + sy * .22 - byp) * .12; if (!reduce) { hb.style.setProperty('--bx', bxp.toFixed(1) + 'px'); hb.style.setProperty('--by', byp.toFixed(1) + 'px'); } if (H) H.scroll(clamp(sy / hero.offsetHeight, 0, 1.1)); if (player.on) tvDraw(); if (H) { const st = hero.style; st.setProperty('--lx', H.lx.toFixed(0) + 'px'); st.setProperty('--ly', H.ly.toFixed(0) + 'px'); st.setProperty('--lp', H.pw.toFixed(2)); } }
+  if (see.hero) { bxp += (-tmx * 22 - bxp) * .06; byp += (-tmy * 14 + sy * .22 - byp) * .12; if (!reduce) { hb.style.setProperty('--bx', bxp.toFixed(1) + 'px'); hb.style.setProperty('--by', byp.toFixed(1) + 'px'); } if (H) H.scroll(clamp(sy / hero.offsetHeight, 0, 1.1)); if (player.on) tvDraw(); }
   const k = H && see.hero ? H.kick : Math.min(1, (player.lv.drums || 0) * 1.7); root.style.setProperty('--kick', player.on ? k.toFixed(2) : 0);
   if (player.on && see.hero) ORDER.forEach(s => lbs[s].style.setProperty('--v', (player.lv[s] || 0).toFixed(2)));
   if (see.wave && (player.on || wake > 0)) { const m = waveDraw(); wake = m ? 20 : wake - 1; }

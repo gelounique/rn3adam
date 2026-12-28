@@ -33,9 +33,10 @@ button{font-family:inherit}
 .h-tv{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .5s;filter:blur(1.4px)}
 .playing .h-tv{opacity:1}
 .h-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050506 6%,rgba(5,5,6,.9) 24%,rgba(5,5,6,.5) 45%,rgba(5,5,6,0) 68%),linear-gradient(180deg,rgba(5,5,6,.55),rgba(5,5,6,0) 22%)}
-/* Raumlicht kommt von der Birne im 3D: rundherum wird das Foto dunkler */
-.h-dim{position:absolute;inset:0;background:radial-gradient(circle at var(--lx,50%) var(--ly,30%),rgba(5,5,6,0),rgba(5,5,6,.6) max(46vw,420px));opacity:0;transition:opacity 1.2s}
+/* Foto tritt zurück, damit die Partikel davor stehen; mit Sound geht das Licht ein Stück an */
+.h-dim{position:absolute;inset:0;background:radial-gradient(80% 62% at 50% 52%,rgba(5,5,6,.74),rgba(5,5,6,.36));opacity:0;transition:opacity 1.2s}
 .gl .h-dim{opacity:1}
+.playing .gl .h-dim{opacity:calc(.94 - var(--kick)*.16)}
 .glow{position:absolute;width:34%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,196,96,.62),rgba(255,140,40,.2) 34%,transparent 68%);mix-blend-mode:screen;opacity:calc(.3 + var(--kick)*.7)}
 .glow.bu1{left:11.6%;top:4.8%;animation:bulb 7s ease-in-out infinite}.glow.bu2{left:74.2%;top:12.7%;animation:bulb 9s ease-in-out 1.4s infinite}
 @keyframes bulb{0%,100%{scale:1}44%{scale:1.08}47%{scale:.95}50%{scale:1.05}}
@@ -81,7 +82,7 @@ button{font-family:inherit}
   .lb-b{height:28px;padding:0 8px;font-size:11.5px;gap:5px;border-radius:9px;top:0}
   .lb-b::after{content:"";position:absolute;inset:-7px -3px}
   .h-txt{grid-template-columns:1fr;gap:18px;margin-top:34px}
-  .hero h1{font-size:clamp(34px,10.6vw,50px)}
+  .hero h1{font-size:clamp(32px,9.7vw,48px)}
   .h-l p{margin-top:12px;font-size:16px;line-height:1.45}
   .h-r .btn{flex:1 1 150px;padding:0 14px;font-size:15.5px}
   #play{min-width:150px}
